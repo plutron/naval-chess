@@ -1,0 +1,2678 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f6f7f9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>برنامه‌ریز</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f5f6f8; --surface:#fff; --surface-2:#eef0f4;
+  --text:#12141a; --muted:#6b7280; --border:#e4e7ec;
+  --accent:#5b5bd6; --accent-2:#8b5cf6;
+  --danger:#e5484d; --ok:#12a594; --warn:#d97706;
+  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 6px 20px rgba(16,24,40,.06);
+  --radius:18px;
+}
+[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0c0e12; --surface:#151920; --surface-2:#1e232c;
+  --text:#e9ecf1; --muted:#98a1b0; --border:#252b35;
+  --accent:#7c8cff; --accent-2:#a78bfa;
+  --danger:#ff6369; --ok:#2bc4ae; --warn:#f5a623;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 8px 28px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
+  background:var(--bg); color:var(--text);
+  font-size:15px; line-height:1.6;
+  overscroll-behavior-y:none; -webkit-font-smoothing:antialiased;
+  touch-action:manipulation; transition: background .2s, color .2s;
+}
+button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px;gap:12px;flex:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.2px}
+.brand .logo{
+  width:32px;height:32px;border-radius:11px;flex:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 6px 16px -6px var(--accent);
+}
+.brand .logo svg{width:18px;height:18px}
+.icon-btn{
+  width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  transition:transform .12s, background .15s;
+}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn svg{width:19px;height:19px}
+main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+.view{display:none;padding:4px 16px 0}
+.view.active{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.banner{
+  width:100%;border-radius:20px;overflow:hidden;margin-bottom:14px;position:relative;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  aspect-ratio:21/9;display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow);
+}
+.banner img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+
+.filter-chips{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
+.filter-chips button{
+  padding:7px 14px;border-radius:99px;background:var(--surface);border:1px solid var(--border);
+  font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;transition:.15s;
+}
+.filter-chips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.tabbar{
+  flex:none;display:flex;align-items:stretch;
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  background:var(--surface);border-top:1px solid var(--border);z-index:5;
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:50px;border-radius:14px;color:var(--muted);
+  font-size:10.5px;font-weight:600;transition:color .15s, background .15s;
+}
+.tab svg{width:22px;height:22px}
+.tab.active{color:var(--accent);background:color-mix(in srgb, var(--accent) 10%, transparent)}
+
+.fab{
+  position:fixed;z-index:6;inset-inline-end:16px;
+  bottom:calc(68px + env(safe-area-inset-bottom) + 14px);
+  width:58px;height:58px;border-radius:20px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 10px 26px -8px var(--accent), 0 2px 8px rgba(0,0,0,.12);
+  transition:transform .15s cubic-bezier(.32,.72,0,1), opacity .2s;
+}
+.fab:active{transform:scale(.92)}
+.fab svg{width:26px;height:26px}
+.fab.hidden{opacity:0;pointer-events:none;transform:scale(.8)}
+
+.section-title{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:10px 2px 12px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.2px;
+}
+
+.session-banner{
+  display:none;margin:0 16px 8px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff;border-radius:16px;padding:12px 14px;
+  box-shadow:0 8px 22px -8px var(--accent);
+  border:2px solid rgba(255,255,255,.35);
+  align-items:center;gap:12px;
+}
+.session-banner.show{display:flex}
+.session-banner .info{flex:1;min-width:0}
+.session-banner .lbl{font-size:10.5px;font-weight:700;opacity:.85}
+.session-banner .name{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.session-banner .timer{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.session-banner .btn-end{
+  background:rgba(255,255,255,.25);color:#fff;
+  padding:9px 14px;border-radius:12px;font-weight:800;font-size:13px;
+}
+.session-banner .btn-end:active{transform:scale(.95)}
+
+.proposal-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px;margin-bottom:10px;
+  box-shadow:var(--shadow);position:relative;
+}
+.proposal-rank{
+  display:inline-block;font-size:10px;font-weight:800;
+  padding:3px 9px;border-radius:99px;margin-bottom:8px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);
+  color:var(--accent);
+}
+.proposal-rank.urgent{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+.proposal-rank.balanced{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.proposal-rank.light{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.proposal-title{font-size:15px;font-weight:800;margin-bottom:6px;line-height:1.4}
+.proposal-reason{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px}
+.proposal-meta{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.proposal-meta .badge{
+  font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:8px;
+  background:var(--surface-2);color:var(--muted);
+}
+.proposal-actions{display:flex;gap:8px}
+.proposal-actions .btn{height:44px;font-size:13.5px;flex:1}
+.btn-reject{background:var(--surface-2);color:var(--text)}
+
+.plan-info{
+  background:var(--surface-2);border-radius:14px;padding:11px 14px;
+  font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px;
+}
+.plan-info.warn{background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn)}
+.plan-info .cta{color:var(--accent);font-weight:800;margin-top:6px;display:inline-block}
+
+.diag{padding:10px 16px 14px;font-size:12px;color:var(--muted);line-height:1.9}
+.diag .row{display:flex;justify-content:space-between;gap:12px}
+.diag b{color:var(--text);font-variant-numeric:tabular-nums}
+
+.day-group{margin-bottom:14px}
+.day-header{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;font-weight:800;color:var(--muted);padding:0 2px 6px;
+}
+.day-header .date{font-size:11px;font-weight:600}
+.block-row{
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:11px 12px;margin-bottom:7px;
+  box-shadow:var(--shadow);position:relative;
+}
+.block-row.reserved{border-inline-start:3px solid var(--accent)}
+.block-row.executed{opacity:.55}
+.block-row.skipped{opacity:.55;border-inline-start:3px solid var(--danger)}
+.block-row.expired{opacity:.4}
+.block-time{
+  font-size:11px;font-weight:800;color:var(--accent);
+  font-variant-numeric:tabular-nums;flex:none;
+  min-width:64px;text-align:center;
+}
+.block-body{flex:1;min-width:0}
+.block-title{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.block-meta{font-size:10.5px;color:var(--muted);margin-top:2px}
+.block-status{
+  font-size:10px;font-weight:700;padding:3px 7px;border-radius:7px;
+  background:var(--surface-2);color:var(--muted);flex:none;
+}
+.block-status.done{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.block-status.skip{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+.block-status.expired{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+
+.task{
+  display:flex;gap:12px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);
+  transition:transform .12s ease, opacity .2s;
+}
+.task:active{transform:scale(.985)}
+.task.done{opacity:.55}
+.task.done .task-title{text-decoration:line-through;text-decoration-thickness:1.5px}
+.task.event{border-inline-start:3px solid var(--warn)}
+.task.event .task-title{text-decoration:none}
+
+.check{
+  width:27px;height:27px;flex:none;border-radius:50%;border:2px solid var(--border);
+  display:grid;place-items:center;margin-top:2px;color:transparent;
+  transition:background .15s, border-color .15s, color .15s, transform .12s;
+}
+.check:active{transform:scale(.88)}
+.check svg{width:15px;height:15px}
+.check.on{background:var(--ok);border-color:var(--ok);color:#fff}
+
+.event-ico{
+  width:27px;height:27px;flex:none;border-radius:9px;
+  background:color-mix(in srgb, var(--warn) 16%, transparent);
+  color:var(--warn);display:grid;place-items:center;margin-top:2px;
+}
+.event-ico svg{width:15px;height:15px}
+
+.task-body{flex:1;min-width:0}
+.task-top{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+.task-title{
+  font-weight:700;font-size:15px;line-height:1.45;
+  overflow:hidden;text-overflow:ellipsis;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;
+}
+.task-pct{font-size:12px;font-weight:800;color:var(--accent);flex:none;font-variant-numeric:tabular-nums}
+
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;align-items:center}
+.badge{
+  font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:8px;
+  background:var(--surface-2);color:var(--muted);
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border:none;
+}
+.badge.late{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+.badge.soon{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.badge.event-badge{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+
+.file-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:4px 10px 4px 4px;border-radius:10px;
+  background:color-mix(in srgb,var(--accent) 10%,transparent);
+  color:var(--accent);font-size:11px;font-weight:700;
+  border:none;transition:transform .1s, background .15s;max-width:100%;
+}
+.file-chip:active{transform:scale(.95)}
+.file-chip .chip-thumb{
+  width:26px;height:26px;border-radius:7px;flex:none;
+  display:grid;place-items:center;overflow:hidden;
+  background:var(--accent);color:#fff;
+}
+.file-chip .chip-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.file-chip .chip-thumb svg{width:14px;height:14px}
+.file-chip .chip-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+
+.pbar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:11px}
+.pbar > i{
+  display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .35s cubic-bezier(.32,.72,0,1);
+}
+
+.empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:40px 20px;gap:12px;color:var(--muted);
+}
+.empty .ico{
+  width:64px;height:64px;border-radius:22px;background:var(--surface-2);
+  display:grid;place-items:center;color:var(--muted);
+}
+.empty .ico svg{width:28px;height:28px}
+.empty h3{margin:0;font-size:15px;color:var(--text);font-weight:700}
+.empty p{margin:0;font-size:12.5px;max-width:240px;line-height:1.7}
+
+.free-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);margin-bottom:14px;
+}
+.free-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:12px;font-weight:700;color:var(--muted)}
+.free-head b{color:var(--accent);font-size:13px}
+.free-scroll{max-height:calc(100dvh - 340px);overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:10px}
+.free-grid{display:grid;grid-template-columns:32px repeat(7,1fr);gap:3px;touch-action:pan-y}
+.fg-day{position:sticky;top:0;z-index:2;background:var(--surface);font-size:10px;font-weight:700;color:var(--muted);text-align:center;padding:6px 0 7px}
+.fg-corner{position:sticky;top:0;z-index:2;background:var(--surface)}
+.fg-hour{font-size:10px;color:var(--muted);height:34px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.fc{height:34px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);transition:background .12s, border-color .12s}
+.fc.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:transparent}
+
+.settings-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px;
+}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;min-height:56px}
+.set-row + .set-row{border-top:1px solid var(--border)}
+.set-row .lbl{font-size:13.5px;font-weight:600}
+.set-row .sub{font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:2px;flex:none}
+.seg-btn{padding:7px 12px;border-radius:9px;font-size:12px;font-weight:700;color:var(--muted);transition:.15s;white-space:nowrap}
+.seg-btn.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+.switch{
+  position:relative;width:46px;height:28px;border-radius:99px;
+  background:var(--surface-2);border:1.5px solid var(--border);
+  flex:none;transition:background .2s, border-color .2s;
+}
+.switch::after{
+  content:'';position:absolute;top:2.5px;inset-inline-start:3px;
+  width:20px;height:20px;border-radius:50%;
+  background:var(--muted);transition:transform .22s cubic-bezier(.32,.72,0,1), background .2s;
+}
+.switch.on{background:var(--accent);border-color:var(--accent)}
+.switch.on::after{transform:translateX(-18px);background:#fff}
+
+.weights-list{padding:10px 16px 14px;font-size:11.5px;color:var(--muted);line-height:1.9;direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+.weights-list b{color:var(--text)}
+
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
+.sheet-wrap.open{display:block}
+.backdrop{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .26s ease;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.sheet-wrap.open .backdrop{opacity:1}
+.sheet{
+  position:absolute;inset-inline:0;bottom:0;background:var(--surface);
+  border-radius:26px 26px 0 0;max-height:92dvh;display:flex;flex-direction:column;
+  transform:translateY(102%);transition:transform .32s cubic-bezier(.32,.72,0,1);
+  padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -10px 40px rgba(0,0,0,.2);
+}
+.sheet-wrap.open .sheet{transform:translateY(0)}
+.grabber{width:38px;height:4px;border-radius:99px;background:var(--border);margin:9px auto 4px;flex:none}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 10px;flex:none}
+.sheet-head h2{margin:0;font-size:16px;font-weight:800}
+.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px 8px;flex:1;min-height:0}
+.sheet-foot{display:flex;gap:10px;padding:12px 18px 14px;border-top:1px solid var(--border);flex:none;background:var(--surface)}
+
+.type-selector{display:flex;background:var(--surface-2);border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
+.type-selector button{
+  flex:1;height:42px;border-radius:10px;font-weight:700;font-size:13.5px;
+  color:var(--muted);transition:.15s;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.type-selector button svg{width:15px;height:15px}
+.type-selector button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+#taskForm[data-type="event"] .task-only{display:none}
+
+.field{margin-bottom:14px}
+.field > label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.input{
+  width:100%;padding:12px 14px;border-radius:14px;
+  background:var(--surface-2);border:1.5px solid transparent;
+  color:var(--text);outline:none;font-size:16px;
+  transition:border-color .15s, background .15s;
+  -webkit-appearance:none;appearance:none;
+}
+.input:focus{border-color:var(--accent);background:var(--surface)}
+textarea.input{resize:none;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.file-pick{
+  width:100%;height:52px;border-radius:14px;
+  background:var(--surface-2);border:1.5px dashed var(--border);
+  color:var(--muted);font-size:13px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s;
+}
+.file-pick:active{transform:scale(.98);border-color:var(--accent);color:var(--accent)}
+.file-pick svg{width:17px;height:17px}
+.file-selected{
+  display:flex;align-items:center;gap:10px;padding:10px;
+  border-radius:14px;background:var(--surface-2);border:1px solid var(--border);
+}
+.file-selected .thumb{
+  width:46px;height:46px;border-radius:11px;flex:none;
+  background:var(--accent);color:#fff;display:grid;place-items:center;overflow:hidden;
+}
+.file-selected .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.file-selected .thumb svg{width:22px;height:22px}
+.file-selected .meta{flex:1;min-width:0}
+.file-selected .name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-selected .size{font-size:11px;color:var(--muted);margin-top:2px}
+.file-selected .x{
+  width:34px;height:34px;border-radius:10px;flex:none;
+  background:var(--surface);color:var(--muted);display:grid;place-items:center;font-size:16px;
+}
+.file-selected .x:active{transform:scale(.9);background:var(--border)}
+
+.levelseg{display:flex;gap:6px}
+.levelseg button{
+  flex:1;height:46px;border-radius:13px;background:var(--surface-2);
+  color:var(--muted);font-weight:800;font-size:14px;border:1.5px solid transparent;transition:.15s;
+}
+.levelseg button:active{transform:scale(.95)}
+.levelseg button.on{
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff;box-shadow:0 6px 14px -8px var(--accent);
+}
+
+.range-row{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;accent-color:var(--accent);height:30px;background:transparent;-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:var(--surface-2)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:var(--accent);margin-top:-8px;
+  box-shadow:0 2px 8px rgba(0,0,0,.25);border:2.5px solid var(--surface);
+}
+.pct-val{min-width:52px;text-align:center;font-weight:800;font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums}
+
+.btn{
+  height:50px;border-radius:15px;font-weight:700;font-size:14.5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  transition:transform .12s, opacity .15s;
+}
+.btn:active{transform:scale(.97)}
+.btn svg{width:17px;height:17px}
+.btn-primary{flex:1;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 8px 20px -10px var(--accent)}
+.btn-ghost{background:var(--surface-2);color:var(--text);padding:0 20px}
+.btn-danger{width:50px;flex:none;background:color-mix(in srgb,var(--danger) 13%,transparent);color:var(--danger)}
+
+.preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.preset-btn{
+  padding:9px 14px;border-radius:11px;background:var(--surface-2);
+  font-size:12.5px;font-weight:700;color:var(--muted);
+  border:1.5px solid transparent;transition:.15s;
+}
+.preset-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.preset-btn:active{transform:scale(.95)}
+
+.check-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 14px;border-radius:14px;background:var(--surface-2);
+  font-size:13px;font-weight:600;cursor:pointer;margin-top:6px;
+}
+.check-row.on{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+
+.toast{
+  position:fixed;left:50%;z-index:200;
+  bottom:calc(96px + env(safe-area-inset-bottom));
+  transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  background:var(--text);color:var(--bg);
+  padding:11px 20px;border-radius:14px;
+  font-size:13px;font-weight:600;white-space:nowrap;
+  transition:opacity .25s, transform .25s;
+  max-width:88vw;overflow:hidden;text-overflow:ellipsis;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+::-webkit-scrollbar{width:0;height:0}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+      </span>
+      <span id="appTitle">برنامه‌ریز</span>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="تغییر تم">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="session-banner" id="sessionBanner">
+    <div class="info">
+      <div class="lbl">در حال انجام</div>
+      <div class="name" id="sessionTaskName">—</div>
+    </div>
+    <div class="timer" id="sessionTimer">۰۰:۰۰</div>
+    <button class="btn-end" id="btnEndSession">پایان</button>
+  </div>
+
+  <main id="main">
+    <section class="view active" id="view-tasks">
+      <div class="banner">
+        <img src="banner-tasks.jpg" alt="">
+      </div>
+
+      <div id="proposalsSection"></div>
+
+      <div class="filter-chips" id="filterChips">
+        <button data-filter="all" class="on">همه</button>
+        <button data-filter="task">تکالیف</button>
+        <button data-filter="event">رویدادها</button>
+      </div>
+      <div class="section-title"><span>کارهای من</span><span id="taskCount"></span></div>
+      <div id="taskList"></div>
+      <div class="empty" id="tasksEmpty" style="display:none">
+        <div class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <h3>هنوز چیزی نداری</h3>
+        <p>با دکمه‌ی + یک تکلیف یا رویداد اضافه کن.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-schedule">
+      <div class="section-title"><span>برنامه هفته</span><span id="scheduleMeta"></span></div>
+      <div id="scheduleWarnings"></div>
+      <div id="scheduleList"></div>
+      <div class="empty" id="scheduleEmpty" style="display:none">
+        <div class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+        </div>
+        <h3>برنامه‌ای نیست</h3>
+        <p>زمان‌های آزادت رو تنظیم کن و تکلیف اضافه کن تا برنامه ساخته شود.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-free">
+      <div class="banner">
+        <img src="banner-free.jpg" alt="">
+      </div>
+      <div class="section-title"><span>زمان‌های آزاد هفتگی</span></div>
+      <div class="free-card">
+        <div class="free-head">
+          <span>ساعت‌های آزادت رو انتخاب کن</span>
+          <b id="freeTotal">۰ ساعت</b>
+        </div>
+        <div class="free-scroll"><div class="free-grid" id="freeGrid"></div></div>
+      </div>
+      <div class="plan-info" style="font-size:11.5px">
+        این الگو هر هفته تکرار می‌شود. موتور برنامه‌ریز از امروز تا مهلت دورترین کارت، همه‌ی بازه‌های آزاد را بررسی می‌کند.
+      </div>
+      <button class="btn btn-ghost" id="clearFree" style="width:100%;margin-bottom:10px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+        </svg>
+        پاک کردن همه
+      </button>
+      <button class="btn btn-primary" id="replanFromFree" style="width:100%;margin-bottom:16px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>
+        </svg>
+        برنامه‌ریزی مجدد
+      </button>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="section-title"><span>تنظیمات</span></div>
+      <div class="settings-card">
+        <div class="set-row">
+          <div>
+            <div class="lbl">تم برنامه</div>
+            <div class="sub">حالت نمایش رنگ‌ها</div>
+          </div>
+          <div class="seg" id="themeSeg">
+            <button class="seg-btn" data-v="auto">خودکار</button>
+            <button class="seg-btn" data-v="light">روشن</button>
+            <button class="seg-btn" data-v="dark">تیره</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="set-row">
+          <div>
+            <div class="lbl">اعلان پیشنهادها</div>
+            <div class="sub">وقتی بازه‌ی آزاد نزدیک است</div>
+          </div>
+          <button class="switch" id="swNotify" role="switch" aria-checked="false"></button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="set-row">
+          <div>
+            <div class="lbl">وضعیت موتور برنامه‌ریز</div>
+            <div class="sub">اطلاعات آخرین اجرا</div>
+          </div>
+          <button class="icon-btn" id="replanFromSettings" title="اجرای مجدد" style="color:var(--accent);border-color:transparent;background:color-mix(in srgb,var(--accent) 12%,transparent)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>
+            </svg>
+          </button>
+        </div>
+        <div class="diag" id="diagList">—</div>
+      </div>
+
+      <div class="settings-card">
+        <div class="set-row">
+          <div>
+            <div class="lbl">وزن‌های موتور</div>
+            <div class="sub">پس از یادگیری از بازخورد</div>
+          </div>
+        </div>
+        <div class="weights-list" id="weightsList">—</div>
+      </div>
+
+      <div class="settings-card">
+        <div class="set-row">
+          <div>
+            <div class="lbl">بازنشانی یادگیری</div>
+            <div class="sub">وزن‌ها به حالت اولیه</div>
+          </div>
+          <button class="icon-btn" id="resetWeights" style="color:var(--warn);border-color:transparent;background:color-mix(in srgb,var(--warn) 12%,transparent)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="set-row">
+          <div>
+            <div class="lbl">پاک کردن همه داده‌ها</div>
+            <div class="sub">کارها، فایل‌ها و زمان‌های آزاد</div>
+          </div>
+          <button class="icon-btn" id="resetAll" style="color:var(--danger);border-color:transparent;background:color-mix(in srgb,var(--danger) 12%,transparent)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="set-row">
+          <div>
+            <div class="lbl">درباره</div>
+            <div class="sub">برنامه‌ریز هوشمند · نسخه ۲.۲</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-view="tasks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+      </svg>
+      <span>کارها</span>
+    </button>
+    <button class="tab" data-view="schedule">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
+      </svg>
+      <span>برنامه</span>
+    </button>
+    <button class="tab" data-view="free">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>
+      </svg>
+      <span>زمان آزاد</span>
+    </button>
+    <button class="tab" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>
+      </svg>
+      <span>تنظیمات</span>
+    </button>
+  </nav>
+
+  <button class="fab" id="fab" aria-label="کار جدید">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+      <path d="M12 5v14M5 12h14"/>
+    </svg>
+  </button>
+</div>
+
+<div class="sheet-wrap" id="sheetWrap">
+  <div class="backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="grabber"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">کار جدید</h2>
+      <button class="icon-btn" data-close aria-label="بستن">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form class="sheet-body" id="taskForm" novalidate data-type="task">
+      <div class="type-selector" id="typeSelector">
+        <button type="button" data-type="task" class="on">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          تکلیف
+        </button>
+        <button type="button" data-type="event">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+          رویداد
+        </button>
+      </div>
+
+      <div class="field">
+        <label for="fTitle" id="lblTitle">عنوان</label>
+        <input id="fTitle" class="input" type="text" placeholder="مثلاً: نوشتن گزارش هفتگی" maxlength="80" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="fNotes">توضیحات (اختیاری)</label>
+        <textarea id="fNotes" class="input" rows="2" placeholder="جزئیات بیشتر..." maxlength="300"></textarea>
+      </div>
+
+      <div class="field">
+        <label>فایل پیوست (اختیاری)</label>
+        <div id="fileAttach">
+          <button type="button" class="file-pick" id="filePickBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              <path d="M12 12v9M8 8l4-4 4 4"/>
+            </svg>
+            <span>انتخاب فایل</span>
+          </button>
+          <div class="file-selected" id="fileSelected" style="display:none">
+            <div class="thumb" id="fileThumb"></div>
+            <div class="meta">
+              <div class="name" id="fileName"></div>
+              <div class="size" id="fileSize"></div>
+            </div>
+            <button type="button" class="x" id="fileClearBtn" aria-label="حذف فایل">✕</button>
+          </div>
+        </div>
+        <input type="file" id="fFile" style="display:none">
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="fStartDate" id="lblStartDate">تاریخ شروع</label>
+          <input id="fStartDate" class="input" type="date">
+        </div>
+        <div class="field">
+          <label for="fStartTime" id="lblStartTime">ساعت شروع</label>
+          <input id="fStartTime" class="input" type="time">
+        </div>
+        <div class="field">
+          <label for="fEndDate" id="lblEndDate">مهلت انجام (تاریخ)</label>
+          <input id="fEndDate" class="input" type="date">
+        </div>
+        <div class="field">
+          <label for="fEndTime" id="lblEndTime">مهلت انجام (ساعت)</label>
+          <input id="fEndTime" class="input" type="time">
+        </div>
+      </div>
+
+      <div class="grid2 task-only">
+        <div class="field">
+          <label for="fDurH">مدت تخمینی — ساعت</label>
+          <input id="fDurH" class="input" type="number" inputmode="numeric" min="0" max="99" placeholder="۰">
+        </div>
+        <div class="field">
+          <label for="fDurM">مدت تخمینی — دقیقه</label>
+          <input id="fDurM" class="input" type="number" inputmode="numeric" min="0" max="59" step="5" placeholder="۰">
+        </div>
+      </div>
+
+      <div class="field task-only">
+        <label>سطح دشواری</label>
+        <div class="levelseg" data-field="difficulty">
+          <button type="button" data-v="1">۱</button>
+          <button type="button" data-v="2">۲</button>
+          <button type="button" data-v="3" class="on">۳</button>
+          <button type="button" data-v="4">۴</button>
+          <button type="button" data-v="5">۵</button>
+        </div>
+      </div>
+
+      <div class="field task-only">
+        <label>سطح اهمیت</label>
+        <div class="levelseg" data-field="importance">
+          <button type="button" data-v="1">۱</button>
+          <button type="button" data-v="2">۲</button>
+          <button type="button" data-v="3" class="on">۳</button>
+          <button type="button" data-v="4">۴</button>
+          <button type="button" data-v="5">۵</button>
+        </div>
+      </div>
+
+      <div class="field task-only">
+        <label for="fProgress">درصد پیشرفت</label>
+        <div class="range-row">
+          <input id="fProgress" type="range" min="0" max="100" step="5" value="0">
+          <span class="pct-val" id="pctVal">۰٪</span>
+        </div>
+      </div>
+    </form>
+
+    <div class="sheet-foot">
+      <button type="button" class="btn btn-danger" id="btnDelete" aria-label="حذف" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+        </svg>
+      </button>
+      <button type="button" class="btn btn-ghost" data-close>انصراف</button>
+      <button type="submit" class="btn btn-primary" form="taskForm">ذخیره</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="fbWrap">
+  <div class="backdrop" data-fb-close></div>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="grabber"></div>
+    <div class="sheet-head">
+      <h2>چطور پیش رفت؟</h2>
+      <button class="icon-btn" data-fb-close aria-label="بستن">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="plan-info" id="fbTaskInfo">—</div>
+
+      <div class="field">
+        <label for="fbMinutes">چند دقیقه کار کردی؟</label>
+        <input id="fbMinutes" class="input" type="number" inputmode="numeric" min="0" max="600" step="5">
+      </div>
+
+      <div class="field">
+        <label>پیشرفت این کار الان چقدر است؟</label>
+        <div class="range-row">
+          <input id="fbProgress" type="range" min="0" max="100" step="5" value="0">
+          <span class="pct-val" id="fbPctVal">۰٪</span>
+        </div>
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-pct="100">تمام شد</button>
+          <button type="button" class="preset-btn" data-pct="75">۷۵٪</button>
+          <button type="button" class="preset-btn" data-pct="50">۵۰٪</button>
+          <button type="button" class="preset-btn" data-pct="25">۲۵٪</button>
+          <button type="button" class="preset-btn" data-pct="0">صفر</button>
+        </div>
+      </div>
+
+      <div class="check-row" id="fbDoneRow">
+        <span>کار به‌طور کامل انجام شد</span>
+        <span id="fbDoneMark" style="font-weight:800">—</span>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn btn-ghost" id="fbCancelSession" style="color:var(--danger);padding:0 14px">لغو جلسه</button>
+      <button type="button" class="btn btn-primary" id="fbSubmit">ثبت</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   STORAGE
+   ========================================================= */
+const KEY = 'planner.v2';
+const DEFAULT_WEIGHTS = {
+  w_urgency: 0.35, w_priority: 0.20, w_incomplete: 0.15,
+  w_difficulty: 0.10, w_csw: 0.10, w_aging: 0.10
+};
+const HOUR_MS = 3600000;
+const DAY_MS = 86400000;
+const MIN_SLOT_MS = 15 * 60000;
+const SESSION_MAX_MS = 4 * HOUR_MS;
+const MIN_HORIZON_MS = 7 * DAY_MS;
+const MAX_HORIZON_MS = 180 * DAY_MS;
+
+let state = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY) || localStorage.getItem('planner.v1');
+    if(raw){
+      const p = JSON.parse(raw);
+      return {
+        tasks: (Array.isArray(p.tasks) ? p.tasks : []).map(migrateTask),
+        free: p.free && typeof p.free === 'object' ? p.free : {},
+        theme: p.theme || 'auto',
+        weights: p.weights || { ...DEFAULT_WEIGHTS },
+        activeSession: p.activeSession || null,
+        currentPlan: p.currentPlan || null,
+        proposedAt: p.proposedAt || null,
+        notificationsEnabled: p.notificationsEnabled !== false,
+        lastNotified: p.lastNotified && typeof p.lastNotified === 'object'
+          ? p.lastNotified : { ids: '', at: 0 }
+      };
+    }
+  }catch(e){ console.error('loadState', e); }
+  return {
+    tasks: [], free: {}, theme: 'auto',
+    weights: { ...DEFAULT_WEIGHTS },
+    activeSession: null, currentPlan: null, proposedAt: null,
+    notificationsEnabled: true,
+    lastNotified: { ids: '', at: 0 }
+  };
+}
+
+function migrateTask(t){
+  return {
+    ...t,
+    type: t.type || 'task',
+    progress: typeof t.progress === 'number' ? t.progress : 0,
+    difficulty: t.difficulty || 3,
+    importance: t.importance || 3,
+    duration: t.duration || 30,
+    splittable: t.splittable !== false,
+    deferralCount: t.deferralCount || 0,
+    lastProposedAt: t.lastProposedAt || null,
+    actualRatioAvg: t.actualRatioAvg || null,
+    actualRatioCount: t.actualRatioCount || 0,
+    status: t.status || (t.progress >= 100 ? 'done' : 'active')
+  };
+}
+
+function saveState(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ toast('حافظه پر است'); }
+}
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+const fa = v => String(v).replace(/[0-9]/g, d => FA_DIGITS[+d]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const buzz = (ms = 8) => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} };
+
+function fmtDur(min){
+  min = Math.max(0, Math.round(min));
+  const h = Math.floor(min / 60), m = min % 60;
+  const parts = [];
+  if(h) parts.push(fa(h) + ' ساعت');
+  if(m) parts.push(fa(m) + ' دقیقه');
+  return parts.join(' و ') || '۰ دقیقه';
+}
+function fmtSize(bytes){
+  if(!bytes || bytes < 0) return '۰ بایت';
+  if(bytes < 1024) return fa(bytes) + ' بایت';
+  if(bytes < 1024 * 1024) return fa(Math.round(bytes / 1024)) + ' کیلوبایت';
+  return fa((bytes / (1024 * 1024)).toFixed(1)) + ' مگابایت';
+}
+function fmtTime(ms){
+  const d = new Date(ms);
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+let dateFmt = null;
+try{ dateFmt = new Intl.DateTimeFormat('fa-IR', { day:'numeric', month:'short' }); }catch(e){}
+function fmtDate(d){
+  try{ if(dateFmt) return dateFmt.format(d); }catch(e){}
+  try{ return fa(d.getFullYear() + '/' + (d.getMonth()+1) + '/' + d.getDate()); }catch(e){ return ''; }
+}
+
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function nowTimeStr(){
+  const d = new Date();
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+function deadlineOf(t){
+  try{
+    const d = new Date((t.endDate || todayStr()) + 'T' + (t.endTime || '23:59'));
+    return isNaN(d) ? Infinity : d.getTime();
+  }catch(e){ return Infinity; }
+}
+function startOf(t){
+  try{
+    const d = new Date((t.startDate || todayStr()) + 'T' + (t.startTime || '00:00'));
+    return isNaN(d) ? 0 : d.getTime();
+  }catch(e){ return 0; }
+}
+function isEvent(t){ return t && t.type === 'event'; }
+function isTask(t){ return t && (t.type || 'task') === 'task'; }
+
+let toastTimer;
+function toast(msg){
+  const el = $('#toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+/* =========================================================
+   NOTIFIER (AndroidAPI first, web fallback)
+   ========================================================= */
+const Notifier = {
+  show(title, message){
+    try{
+      if(window.AndroidAPI && typeof window.AndroidAPI.showNotification === 'function'){
+        window.AndroidAPI.showNotification(String(title), String(message));
+        return true;
+      }
+    }catch(e){ console.warn('[notifier] AndroidAPI error', e); }
+    try{
+      if('Notification' in window && Notification.permission === 'granted'){
+        new Notification(String(title), { body: String(message) });
+        return true;
+      }
+    }catch(e){}
+    return false;
+  },
+  async requestPermission(){
+    try{
+      if(window.AndroidAPI && typeof window.AndroidAPI.requestNotificationPermission === 'function'){
+        await window.AndroidAPI.requestNotificationPermission();
+        return true;
+      }
+    }catch(e){}
+    try{
+      if('Notification' in window && Notification.permission === 'default'){
+        const p = await Notification.requestPermission();
+        return p === 'granted';
+      }
+    }catch(e){}
+    return true;
+  },
+  maybeNotifyProposals(proposals, nextWindow){
+    if(!state.notificationsEnabled) return;
+    if(!proposals || !proposals.length || !nextWindow) return;
+    if(state.activeSession) return;
+
+    const now = Date.now();
+    const minutesUntil = (nextWindow.startMs - now) / 60000;
+
+    // Only notify when window is active or about to start
+    if(minutesUntil > 30) return;
+    if(minutesUntil < -120) return;
+
+    const ids = proposals.map(p => p.taskId).sort().join(',');
+    const last = state.lastNotified || { ids: '', at: 0 };
+    if(ids === last.ids && (now - last.at) < 2 * HOUR_MS) return;
+
+    const top = proposals[0];
+    const title = 'پیشنهاد برنامه‌ریز';
+    const message = (top.task.title || 'کار') + ' — ' + (top.reason || 'وقت انجامش است');
+
+    if(this.show(title, message)){
+      state.lastNotified = { ids, at: now };
+      saveState();
+      console.log('[notifier] sent:', title, '|', message);
+    }
+  }
+};
+
+/* =========================================================
+   JALALI BRIDGE
+   ========================================================= */
+const Jalali = {
+  weekStartMs(now){
+    const d = new Date(now); d.setHours(0,0,0,0);
+    const jsDay = d.getDay();
+    const persianDay = (jsDay + 1) % 7;
+    d.setDate(d.getDate() - persianDay);
+    return d.getTime();
+  },
+  persianDayOfWeek(ms){
+    const d = new Date(ms);
+    return (d.getDay() + 1) % 7;
+  },
+  dayNames: ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'],
+  dayShort: ['شن','یک','دو','سه','چه','پن','جم']
+};
+
+/* =========================================================
+   TIME ESTIMATOR
+   ========================================================= */
+const TimeEstimator = {
+  remaining(task){
+    const base = (task.duration || 0) * (1 - (task.progress || 0) / 100);
+    const df = 1.0 + 0.15 * ((task.difficulty || 1) - 1);
+    const ar = task.actualRatioAvg || 1.0;
+    return Math.max(0, Math.round(base * df * ar));
+  },
+  updateRatio(task, actualMin, estimatedDeltaMin){
+    if(estimatedDeltaMin <= 0) return;
+    const ratio = Math.max(0.3, Math.min(3.0, actualMin / estimatedDeltaMin));
+    const count = task.actualRatioCount || 0;
+    const avg = task.actualRatioAvg || 1.0;
+    task.actualRatioAvg = (avg * count + ratio) / (count + 1);
+    task.actualRatioCount = count + 1;
+  }
+};
+
+/* =========================================================
+   WINDOW ENGINE (multi-week, horizon-aware)
+   ========================================================= */
+const WindowEngine = {
+  /**
+   * @param freeSlots - الگوی هفتگی: "0-9" = شنبه 9-10
+   * @param tasks - همه کارها (برای رویدادها)
+   * @param now - زمان فعلی
+   * @param horizonEnd - پایان افق (تا این زمان اسکن می‌شود)
+   */
+  compute(freeSlots, tasks, now, horizonEnd){
+    const weekStart = Jalali.weekStartMs(now);
+    const windows = [];
+
+    // چند هفته باید از weekStart به بعد اسکن شود
+    const span = Math.max(0, horizonEnd - weekStart);
+    const weeksToProcess = Math.max(1, Math.ceil(span / (7 * DAY_MS)));
+
+    for(let w = 0; w < weeksToProcess; w++){
+      const wBase = weekStart + w * 7 * DAY_MS;
+      if(wBase >= horizonEnd) break;
+      for(let d = 0; d < 7; d++){
+        const dayStart = wBase + d * DAY_MS;
+        if(dayStart + DAY_MS <= now) continue;   // روز کاملاً گذشته
+        if(dayStart >= horizonEnd) continue;      // خارج از افق
+
+        let currentStart = null;
+        for(let h = 6; h <= 24; h++){
+          const isFree = h <= 23 && freeSlots[`${d}-${h}`] === 1;
+          if(isFree && currentStart === null){
+            currentStart = h;
+          }else if(!isFree && currentStart !== null){
+            const s = dayStart + currentStart * HOUR_MS;
+            const e = dayStart + h * HOUR_MS;
+            windows.push({ startMs: s, endMs: e, day: d, dayDate: dayStart });
+            currentStart = null;
+          }
+        }
+      }
+    }
+
+    // کسر رویدادها
+    const events = tasks.filter(isEvent);
+    const subtracted = [];
+    for(const win of windows){
+      let segments = [{ start: win.startMs, end: win.endMs }];
+      for(const ev of events){
+        const es = startOf(ev), ee = deadlineOf(ev);
+        if(!isFinite(es) || !isFinite(ee) || ee <= es) continue;
+        const out = [];
+        for(const seg of segments){
+          if(ee <= seg.start || es >= seg.end){ out.push(seg); continue; }
+          if(seg.start < es) out.push({ start: seg.start, end: es });
+          if(ee < seg.end) out.push({ start: ee, end: seg.end });
+        }
+        segments = out;
+      }
+      subtracted.push(...segments);
+    }
+
+    return subtracted
+      .map(w => ({
+        startMs: Math.max(w.start, now),
+        endMs: Math.min(w.end, horizonEnd)
+      }))
+      .filter(w => w.endMs - w.startMs >= MIN_SLOT_MS)
+      .sort((a, b) => a.startMs - b.startMs);
+  }
+};
+
+/* =========================================================
+   RESERVATION ENGINE
+   ========================================================= */
+const ReservationEngine = {
+  isLongTerm(task, now){
+    return TimeEstimator.remaining(task) >= 120 &&
+           (deadlineOf(task) - now) >= 7 * DAY_MS;
+  },
+  weeklyQuota(task, now){
+    const remaining = TimeEstimator.remaining(task);
+    const weeksLeft = Math.max(1, (deadlineOf(task) - now) / (7 * DAY_MS));
+    return Math.max(60, (remaining / weeksLeft) * 1.5);
+  },
+  reserve(longTasks, windows, now){
+    const reservations = [];
+    const sorted = [...longTasks].sort((a, b) => deadlineOf(a) - deadlineOf(b));
+    const weekEnd = Jalali.weekStartMs(now) + 7 * DAY_MS;
+
+    for(const task of sorted){
+      const quota = this.weeklyQuota(task, now);
+      let placed = 0;
+      const thisWeekWindows = windows.filter(w => w.startMs < weekEnd && w.startMs >= now);
+      const candidates = [...thisWeekWindows].sort((a, b) =>
+        this.fitness(task, b) - this.fitness(task, a)
+      );
+      for(const w of candidates){
+        if(placed >= quota) break;
+        const used = reservations
+          .filter(r => r.startMs < w.endMs && r.endMs > w.startMs)
+          .reduce((sum, r) => sum + (r.endMs - r.startMs), 0);
+        const windowLen = w.endMs - w.startMs;
+        const availMs = windowLen - used;
+        if(availMs < 30 * 60000) continue;
+        const slotMs = Math.min((quota - placed) * 60000, availMs * 0.8);
+        if(slotMs < 30 * 60000) continue;
+        const rs = w.startMs + used;
+        const re = Math.min(rs + slotMs, w.endMs);
+        reservations.push({
+          taskId: task.id, startMs: rs, endMs: re,
+          isReservation: true, plannedMinutes: Math.round((re - rs) / 60000)
+        });
+        placed += (re - rs) / 60000;
+      }
+    }
+    return reservations;
+  },
+  fitness(task, w){
+    const len = (w.endMs - w.startMs) / 60000;
+    if((task.difficulty || 1) >= 4 && len < 60) return 0.2;
+    if(len > 180) return 1.0;
+    return 0.6;
+  }
+};
+
+/* =========================================================
+   SCORING ENGINE
+   ========================================================= */
+const ScoringEngine = {
+  urgency(task, now){
+    const slackMs = (deadlineOf(task) - now) - TimeEstimator.remaining(task) * 60000;
+    const slackH = slackMs / HOUR_MS;
+    if(slackH <= 0) return 1.0;
+    return 1.0 / (1.0 + slackH / 24.0);
+  },
+  priorityNorm(task){ return ((task.importance || 1) - 1) / 3.0; },
+  difficultyNorm(task){ return ((task.difficulty || 1) - 1) / 4.0; },
+  minStartMinutes(task){
+    const d = task.difficulty || 1;
+    return d >= 4 ? 45 : d === 3 ? 30 : 15;
+  },
+  cswPenalty(task, windowLenMin){
+    const minStart = this.minStartMinutes(task);
+    if(windowLenMin >= minStart) return 0;
+    return (minStart - windowLenMin) / 45.0;
+  },
+  aging(task){
+    return Math.min((task.deferralCount || 0) * 0.2, 1.0);
+  },
+  score(task, windowLenMin, now, weights){
+    const w = weights || DEFAULT_WEIGHTS;
+    return w.w_urgency    * this.urgency(task, now)
+         + w.w_priority   * this.priorityNorm(task)
+         + w.w_incomplete * (1 - (task.progress || 0) / 100)
+         - w.w_difficulty * this.difficultyNorm(task)
+         - w.w_csw        * this.cswPenalty(task, windowLenMin)
+         + w.w_aging      * this.aging(task);
+  },
+  features(task, windowLenMin, now){
+    return {
+      urgency:    this.urgency(task, now),
+      priority:   this.priorityNorm(task),
+      incomplete: 1 - (task.progress || 0) / 100,
+      difficulty: this.difficultyNorm(task),
+      csw:        this.cswPenalty(task, windowLenMin),
+      aging:      this.aging(task)
+    };
+  }
+};
+
+/* =========================================================
+   HORIZON COMPUTATION
+   ========================================================= */
+function computeHorizonEnd(now, taskList){
+  let maxDeadline = now;
+  for(const t of taskList){
+    if(t.status === 'done' || (t.progress || 0) >= 100) continue;
+    const dl = deadlineOf(t);
+    if(isFinite(dl) && dl > maxDeadline) maxDeadline = dl;
+  }
+  // مهلت + ۱ روز بافر، با حداقل ۷ روز و حداکثر ۶ ماه
+  let end = maxDeadline + DAY_MS;
+  if(end < now + MIN_HORIZON_MS) end = now + MIN_HORIZON_MS;
+  if(end > now + MAX_HORIZON_MS) end = now + MAX_HORIZON_MS;
+  return { end, maxDeadline, capped: maxDeadline + DAY_MS > now + MAX_HORIZON_MS };
+}
+
+/* =========================================================
+   PACKING ENGINE
+   ========================================================= */
+const PackingEngine = {
+  isEligible(task, windowStartMs, windowEndMs, now, reservations){
+    if(task.status === 'done') return false;
+    if((task.progress || 0) >= 100) return false;
+    if(TimeEstimator.remaining(task) <= 0) return false;
+    if(startOf(task) > windowEndMs) return false;
+    if(deadlineOf(task) < now) return false;
+    for(const r of reservations){
+      if(r.taskId !== task.id &&
+         r.startMs < windowEndMs && r.endMs > windowStartMs) return false;
+    }
+    return true;
+  },
+  plan(tasks, freeSlots, now, weights){
+    const warnings = [];
+    const taskList = tasks.filter(isTask);
+
+    if(!taskList.length){
+      return {
+        blocks: [], warnings: ['هیچ کار فعالی برای برنامه‌ریزی وجود ندارد'],
+        generatedAt: now, stats: { tasks: 0, rawWindows: 0, reducedWindows: 0, reservations: 0 }
+      };
+    }
+
+    const totalFreeSlots = Object.keys(freeSlots).filter(k => freeSlots[k]).length;
+    if(totalFreeSlots === 0){
+      return {
+        blocks: [], warnings: ['هیچ ساعتی در گرید زمان آزاد علامت نزده‌ای'],
+        generatedAt: now, stats: { tasks: taskList.length, rawWindows: 0, reducedWindows: 0, reservations: 0 }
+      };
+    }
+
+    const horizon = computeHorizonEnd(now, taskList);
+    const allWindows = WindowEngine.compute(freeSlots, tasks, now, horizon.end);
+
+    if(!allWindows.length){
+      const pastDeadlines = taskList.every(t =>
+        deadlineOf(t) < now && (t.progress || 0) < 100
+      );
+      let msg;
+      if(pastDeadlines){
+        msg = 'مهلت همه‌ی کارها گذشته است';
+      }else{
+        msg = 'بازه‌های آزاد علامت‌زده در گذشته‌اند یا با رویدادها تداخل دارند';
+      }
+      return {
+        blocks: [], warnings: [msg],
+        generatedAt: now,
+        stats: { tasks: taskList.length, rawWindows: 0, reducedWindows: 0, reservations: 0 }
+      };
+    }
+
+    if(horizon.capped){
+      warnings.push('افق برنامه‌ریزی تا ۶ ماه محدود شده است.');
+    }
+
+    const longTasks = taskList.filter(t => ReservationEngine.isLongTerm(t, now));
+    const reservations = ReservationEngine.reserve(longTasks, allWindows, now);
+
+    const blocks = reservations.map(r => ({
+      id: uid(), taskId: r.taskId,
+      startMs: r.startMs, endMs: r.endMs,
+      plannedMinutes: r.plannedMinutes,
+      isReservation: true, state: 'planned'
+    }));
+
+    // کسر رزروها از پنجره‌ها
+    const reducedWindows = [];
+    for(const win of allWindows){
+      let segs = [{ start: win.startMs, end: win.endMs }];
+      for(const r of reservations){
+        const out = [];
+        for(const s of segs){
+          if(r.endMs <= s.start || r.startMs >= s.end) { out.push(s); continue; }
+          if(s.start < r.startMs) out.push({ start: s.start, end: r.startMs });
+          if(r.endMs < s.end) out.push({ start: r.endMs, end: s.end });
+        }
+        segs = out;
+      }
+      for(const s of segs){
+        if(s.end - s.start >= MIN_SLOT_MS){
+          reducedWindows.push({ startMs: s.start, endMs: s.end });
+        }
+      }
+    }
+    reducedWindows.sort((a, b) => a.startMs - b.startMs);
+
+    const remaining = {};
+    taskList.forEach(t => { remaining[t.id] = TimeEstimator.remaining(t); });
+
+    const capMs = allWindows.reduce((s, w) => s + (w.endMs - w.startMs), 0);
+    const workMs = taskList
+      .filter(t => t.status !== 'done' && (t.progress || 0) < 100)
+      .reduce((s, t) => s + TimeEstimator.remaining(t) * 60000, 0);
+    if(workMs > capMs && workMs > 0){
+      warnings.push('حجم کارها از ظرفیت بازه‌های آزاد بیشتر است.');
+    }
+
+    // Greedy packing
+    for(const w of reducedWindows){
+      let cursor = w.startMs;
+      let remainingMs = w.endMs - cursor;
+
+      while(remainingMs >= MIN_SLOT_MS){
+        const candidates = taskList.filter(t =>
+          remaining[t.id] > 0 &&
+          this.isEligible(t, cursor, w.endMs, now, reservations)
+        );
+        if(!candidates.length) break;
+
+        const windowLen = Math.floor(remainingMs / 60000);
+        const scored = candidates
+          .map(t => ({ task: t, score: ScoringEngine.score(t, windowLen, now, weights) }))
+          .sort((a, b) => b.score - a.score);
+
+        const chosen = this.selectWithCSW(scored, windowLen);
+        if(!chosen) break;
+
+        const chunkMs = Math.min(
+          remaining[chosen.id] * 60000,
+          Math.floor(remainingMs * 0.95)
+        );
+        if(chunkMs < 10 * 60000) break;
+
+        const chunkMin = Math.round(chunkMs / 60000);
+        blocks.push({
+          id: uid(), taskId: chosen.id,
+          startMs: cursor, endMs: cursor + chunkMin * 60000,
+          plannedMinutes: chunkMin,
+          isReservation: false, state: 'planned'
+        });
+        remaining[chosen.id] -= chunkMin;
+        cursor += chunkMin * 60000;
+        remainingMs = w.endMs - cursor;
+      }
+    }
+
+    blocks.sort((a, b) => a.startMs - b.startMs);
+
+    const scheduledIds = new Set(blocks.map(b => b.taskId));
+    for(const t of taskList){
+      if(t.status === 'done' || (t.progress || 0) >= 100) continue;
+      if(TimeEstimator.remaining(t) <= 0) continue;
+      const dl = deadlineOf(t);
+      if(dl < now){
+        warnings.push('«' + t.title + '» مهلتش گذشته است.');
+      }else if(!scheduledIds.has(t.id) && dl - now < 7 * DAY_MS){
+        warnings.push('«' + t.title + '» در برنامه جا نشد.');
+      }
+    }
+
+    return {
+      blocks, warnings, generatedAt: now,
+      stats: {
+        tasks: taskList.length,
+        rawWindows: allWindows.length,
+        reducedWindows: reducedWindows.length,
+        reservations: reservations.length,
+        horizonEnd: horizon.end
+      }
+    };
+  },
+  selectWithCSW(scored, windowLenMin){
+    if(!scored.length) return null;
+    const top = scored[0].task;
+    if((top.difficulty || 1) >= 4 && windowLenMin < 45){
+      const light = scored.find(s =>
+        (s.task.difficulty || 1) <= 2 && s.task.splittable
+      );
+      if(light) return light.task;
+    }
+    return top;
+  }
+};
+
+/* =========================================================
+   PROPOSAL ENGINE
+   ========================================================= */
+const ProposalEngine = {
+  build(plan, tasks, now){
+    if(!plan || !Array.isArray(plan.blocks) || !plan.blocks.length)
+      return { proposals: [], nextWindow: null };
+
+    const upcoming = plan.blocks
+      .filter(b => b.state === 'planned' && b.endMs > now && !b.isReservation)
+      .sort((a, b) => a.startMs - b.startMs);
+    if(!upcoming.length) return { proposals: [], nextWindow: null };
+
+    const firstStart = upcoming[0].startMs;
+    const sameWindow = upcoming.filter(b => b.startMs - firstStart < 4 * HOUR_MS);
+    if(!sameWindow.length) return { proposals: [], nextWindow: null };
+
+    const winStart = sameWindow[0].startMs;
+    const winEnd = Math.max(...sameWindow.map(b => b.endMs));
+    const windowLen = Math.floor((winEnd - winStart) / 60000);
+
+    const taskMap = {};
+    tasks.forEach(t => { taskMap[t.id] = t; });
+    const candidateTasks = [];
+    const seen = new Set();
+    for(const b of sameWindow){
+      if(seen.has(b.taskId)) continue;
+      const t = taskMap[b.taskId];
+      if(t) { candidateTasks.push(t); seen.add(b.taskId); }
+    }
+    if(!candidateTasks.length) return { proposals: [], nextWindow: null };
+
+    const urgent = [...candidateTasks].sort((a, b) =>
+      ScoringEngine.urgency(b, now) - ScoringEngine.urgency(a, now))[0];
+    const balanced = [...candidateTasks].sort((a, b) =>
+      ScoringEngine.score(b, windowLen, now, state.weights) -
+      ScoringEngine.score(a, windowLen, now, state.weights))[0];
+    const light = [...candidateTasks]
+      .filter(t => (t.difficulty || 1) <= 2)
+      .sort((a, b) => TimeEstimator.remaining(a) - TimeEstimator.remaining(b))[0];
+
+    const result = [];
+    const add = (task, rank, label, cls) => {
+      if(!task) return;
+      if(result.some(r => r.taskId === task.id)) return;
+      result.push({
+        taskId: task.id, task, rank, label, cls,
+        windowLen, windowStartMs: winStart, windowEndMs: winEnd,
+        score: ScoringEngine.score(task, windowLen, now, state.weights),
+        reason: this.explain(task, now, label)
+      });
+    };
+    add(urgent,   0, 'فوری',   'urgent');
+    add(balanced, 1, 'متعادل', 'balanced');
+    add(light,    2, 'سبک',    'light');
+
+    return {
+      proposals: result.slice(0, 3),
+      nextWindow: { startMs: winStart, endMs: winEnd }
+    };
+  },
+  explain(task, now, label){
+    const parts = [];
+    const hoursLeft = (deadlineOf(task) - now) / HOUR_MS;
+    if(hoursLeft < 6) parts.push('ددلاین نزدیک است');
+    else if(hoursLeft < 48) parts.push(fa(Math.ceil(hoursLeft / 24)) + ' روز تا ددلاین');
+    if((task.importance || 1) >= 4) parts.push('اولویت بالا');
+    if((task.progress || 0) > 0) parts.push(fa(task.progress) + '٪ پیشرفت');
+    if((task.difficulty || 1) <= 2 && label === 'سبک') parts.push('سبک و سریع');
+    if((task.deferralCount || 0) >= 2) parts.push('چند بار عقب افتاده');
+    return parts.join(' · ') || 'بر اساس برنامه';
+  }
+};
+
+/* =========================================================
+   LEARNING ENGINE
+   ========================================================= */
+const LearningEngine = {
+  learn(features, accepted){
+    if(!features || typeof features !== 'object') return;
+    const alpha = 0.02;
+    const sign = accepted ? 1 : -1;
+    const w = { ...state.weights };
+    for(const [name, val] of Object.entries(features)){
+      const key = 'w_' + name;
+      if(!(key in w)) continue;
+      w[key] = w[key] + alpha * sign * val;
+      w[key] = Math.max(0.02, Math.min(1, w[key]));
+    }
+    const sum = Object.values(w).reduce((a, b) => a + b, 0);
+    if(sum > 0){ for(const k in w) w[k] /= sum; }
+    state.weights = w;
+    saveState();
+  }
+};
+
+/* =========================================================
+   FILE STORAGE
+   ========================================================= */
+const FileStorage = (() => {
+  const DB_NAME = 'planner.files';
+  const STORE = 'files';
+  let dbPromise = null;
+  function open(){
+    if(dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      let req;
+      try { req = indexedDB.open(DB_NAME, 1); }
+      catch(e){ reject(e); return; }
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return dbPromise;
+  }
+  async function put(id, blob){
+    const db = await open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(blob, id);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+  async function get(id){
+    const db = await open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const r = tx.objectStore(STORE).get(id);
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function del(id){
+    try{
+      const db = await open();
+      return new Promise((res) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete = () => res();
+        tx.onerror = () => res();
+      });
+    }catch(e){}
+  }
+  async function clear(){
+    try{
+      const db = await open();
+      return new Promise((res) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).clear();
+        tx.oncomplete = () => res();
+        tx.onerror = () => res();
+      });
+    }catch(e){}
+  }
+  return { put, get, del, clear };
+})();
+
+async function makeThumbnail(file, maxSize = 96){
+  if(!file.type.startsWith('image/')) return null;
+  try{
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(maxSize / bitmap.width, maxSize / bitmap.height, 1);
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+    if(bitmap.close) bitmap.close();
+    return canvas.toDataURL('image/jpeg', 0.6);
+  }catch(e){ return null; }
+}
+
+async function openAttachedFile(taskId){
+  const task = state.tasks.find(t => t.id === taskId);
+  if(!task || !task.file){ toast('فایلی پیوست نشده'); return; }
+  let blob;
+  try{ blob = await FileStorage.get(taskId); }catch(e){}
+  if(!blob){ toast('فایل در حافظه نیست.'); return; }
+  const name = task.file.name || 'file';
+  const type = task.file.type || (blob.type || 'application/octet-stream');
+  try{
+    const file = new File([blob], name, { type });
+    let canShare = false;
+    try{ canShare = !!(navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))); }catch(e){}
+    if(canShare){
+      try{ await navigator.share({ files: [file], title: task.title }); return; }
+      catch(e){ if(e && e.name === 'AbortError') return; }
+    }
+  }catch(e){}
+  try{
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+    toast('فایل ذخیره شد');
+  }catch(e){ toast('خطا در باز کردن فایل'); }
+}
+
+/* =========================================================
+   THEME
+   ========================================================= */
+const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+function resolvedTheme(){
+  if(state.theme === 'auto') return darkMQ.matches ? 'dark' : 'light';
+  return state.theme;
+}
+function applyTheme(){
+  const t = resolvedTheme();
+  document.documentElement.dataset.theme = t;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', t === 'dark' ? '#0c0e12' : '#f5f6f8');
+  $('#themeIcon').innerHTML = t === 'dark'
+    ? '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
+    : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  $$('#themeSeg .seg-btn').forEach(b => b.classList.toggle('on', b.dataset.v === state.theme));
+  renderWeights();
+  syncSwitches();
+}
+darkMQ.addEventListener && darkMQ.addEventListener('change', () => { if(state.theme === 'auto') applyTheme(); });
+
+function syncSwitches(){
+  const sw = $('#swNotify');
+  if(!sw) return;
+  sw.classList.toggle('on', !!state.notificationsEnabled);
+  sw.setAttribute('aria-checked', !!state.notificationsEnabled);
+}
+
+function renderWeights(){
+  const list = $('#weightsList');
+  if(!list) return;
+  const w = state.weights || DEFAULT_WEIGHTS;
+  list.innerHTML = Object.entries(w)
+    .map(([k, v]) => `<div>${k}: <b>${Number(v).toFixed(3)}</b></div>`)
+    .join('');
+}
+
+function renderDiag(){
+  const list = $('#diagList');
+  if(!list) return;
+  const plan = state.currentPlan;
+  const active = state.tasks.filter(t => isTask(t) && (t.progress || 0) < 100 && t.status !== 'done');
+  const ev = state.tasks.filter(isEvent);
+  const freeSlots = Object.keys(state.free).filter(k => state.free[k]).length;
+  const blocks = plan && Array.isArray(plan.blocks) ? plan.blocks : [];
+  const reservations = blocks.filter(b => b.isReservation);
+  const regular = blocks.filter(b => !b.isReservation);
+  const warnings = (plan && plan.warnings) || [];
+  const stats = (plan && plan.stats) || {};
+  list.innerHTML = `
+    <div class="row"><span>کار فعال</span><b>${fa(active.length)}</b></div>
+    <div class="row"><span>رویداد</span><b>${fa(ev.length)}</b></div>
+    <div class="row"><span>ساعت آزاد (الگو)</span><b>${fa(freeSlots)}</b></div>
+    <div class="row"><span>پنجره‌ی خام</span><b>${fa(stats.rawWindows || 0)}</b></div>
+    <div class="row"><span>پنجره‌ی پس از رزرو</span><b>${fa(stats.reducedWindows || 0)}</b></div>
+    <div class="row"><span>رزرو پروژه</span><b>${fa(reservations.length)}</b></div>
+    <div class="row"><span>بلوک عادی</span><b>${fa(regular.length)}</b></div>
+    <div class="row"><span>هشدار</span><b>${fa(warnings.length)}</b></div>
+    <div class="row"><span>افق برنامه‌ریزی</span><b>${stats.horizonEnd ? fmtDate(new Date(stats.horizonEnd)) : '—'}</b></div>
+    <div class="row"><span>آخرین اجرا</span><b>${plan && plan.generatedAt ? fmtTime(plan.generatedAt) : '—'}</b></div>
+  `;
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+let currentView = 'tasks';
+function switchView(name){
+  currentView = name;
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === name));
+  $('#fab').classList.toggle('hidden', name !== 'tasks');
+  const titles = { tasks: 'برنامه‌ریز', schedule: 'برنامه هفته', free: 'زمان‌های آزاد', settings: 'تنظیمات' };
+  $('#appTitle').textContent = titles[name] || 'برنامه‌ریز';
+  $('#main').scrollTop = 0;
+  if(name === 'free') renderFreeGrid();
+  if(name === 'tasks'){ renderTasks(); runScheduler(); }
+  if(name === 'schedule'){ runScheduler(); }
+  if(name === 'settings') renderDiag();
+}
+$$('.tab').forEach(t => t.addEventListener('click', () => { buzz(); switchView(t.dataset.view); }));
+
+/* =========================================================
+   ENGINE RUNNER
+   ========================================================= */
+function runScheduler(){
+  try{
+    const now = Date.now();
+    const plan = PackingEngine.plan(state.tasks, state.free, now, state.weights);
+    state.currentPlan = plan;
+    state.proposedAt = now;
+    saveState();
+
+    console.log('[engine]', {
+      blocks: plan.blocks.length,
+      warnings: plan.warnings,
+      stats: plan.stats
+    });
+
+    renderProposals();
+    if(currentView === 'schedule') renderSchedule();
+    if(currentView === 'settings') renderDiag();
+
+    // Notification
+    if(!state.activeSession && plan.blocks.length){
+      const built = ProposalEngine.build(plan, state.tasks, now);
+      if(built.proposals.length && built.nextWindow){
+        Notifier.maybeNotifyProposals(built.proposals, built.nextWindow);
+      }
+    }
+  }catch(e){
+    console.error('[engine] FATAL:', e);
+    toast('خطا در برنامه‌ریزی');
+  }
+}
+
+/* =========================================================
+   SESSION EXPIRY
+   ========================================================= */
+function initSession(){
+  if(!state.activeSession) return;
+  const s = state.activeSession;
+  const task = state.tasks.find(t => t.id === s.taskId);
+  if(!task || (task.progress || 0) >= 100 || task.status === 'done'){
+    state.activeSession = null;
+    saveState();
+    return;
+  }
+  const elapsed = Date.now() - s.startedAt;
+  const maxAge = Math.max(SESSION_MAX_MS, (s.plannedMinutes || 60) * 60000 * 2);
+  if(elapsed > maxAge){
+    state.activeSession = null;
+    saveState();
+  }
+}
+
+/* =========================================================
+   PROPOSAL RENDER
+   ========================================================= */
+function renderProposals(){
+  const wrap = $('#proposalsSection');
+  if(!wrap) return;
+
+  if(state.activeSession){ wrap.innerHTML = ''; return; }
+
+  const plan = state.currentPlan;
+
+  if(!plan || !Array.isArray(plan.blocks) || !plan.blocks.length){
+    const hasFree = Object.keys(state.free).filter(k => state.free[k]).length > 0;
+    const hasTasks = state.tasks.filter(t => isTask(t) && (t.progress || 0) < 100 && t.status !== 'done').length > 0;
+    if(!hasFree){
+      wrap.innerHTML = `
+        <div class="plan-info">
+          <b>🎯 اولین قدم:</b> در تب «زمان آزاد» بازه‌های خالی هفته را مشخص کن تا موتور برنامه‌ریز برایت پیشنهاد بسازد.
+          <div class="cta" id="goFree">→ رفتن به تب زمان آزاد</div>
+        </div>`;
+      const g = $('#goFree');
+      if(g) g.addEventListener('click', () => switchView('free'));
+      return;
+    }
+    if(!hasTasks){
+      wrap.innerHTML = `<div class="plan-info">کاری برای انجام وجود ندارد. با دکمه‌ی + یک تکلیف اضافه کن.</div>`;
+      return;
+    }
+    const warnText = plan && plan.warnings && plan.warnings.length
+      ? plan.warnings.map(esc).join(' · ')
+      : 'موتور نتوانست برنامه‌ای بسازد.';
+    wrap.innerHTML = `
+      <div class="plan-info warn">
+        ${warnText}
+        <div class="cta" id="forceReplan">🔄 اجرای مجدد موتور</div>
+      </div>`;
+    const fr = $('#forceReplan');
+    if(fr) fr.addEventListener('click', () => { runScheduler(); toast('موتور دوباره اجرا شد'); });
+    return;
+  }
+
+  const { proposals, nextWindow } = ProposalEngine.build(plan, state.tasks, Date.now());
+
+  if(!proposals.length){
+    const hasReservations = plan.blocks.some(b => b.isReservation);
+    wrap.innerHTML = `
+      <div class="plan-info">
+        ${hasReservations ? 'همه‌ی بازه‌های آزاد هفته به پروژه‌های طولانی رزرو شده‌اند.' : 'پیشنهاد تازه‌ای برای این بازه موجود نیست.'}
+      </div>`;
+    return;
+  }
+
+  const header = `
+    <div class="section-title">
+      <span>پیشنهاد برای الان</span>
+      <span>${fa(Math.round((nextWindow.endMs - nextWindow.startMs) / 60000))} دقیقه آزاد</span>
+    </div>`;
+
+  const cards = proposals.map(p => {
+    const remain = TimeEstimator.remaining(p.task);
+    return `
+      <div class="proposal-card">
+        <span class="proposal-rank ${p.cls}">${p.label}</span>
+        <div class="proposal-title">${esc(p.task.title)}</div>
+        <div class="proposal-reason">${esc(p.reason)}</div>
+        <div class="proposal-meta">
+          <span class="badge">⏱ ${fmtDur(remain)}</span>
+          <span class="badge">سختی ${fa(p.task.difficulty || 1)}</span>
+          ${p.task.file ? `<span class="badge">📎 فایل</span>` : ''}
+        </div>
+        <div class="proposal-actions">
+          <button class="btn btn-primary" data-propose="${p.taskId}">شروع</button>
+          <button class="btn btn-ghost btn-reject" data-reject="${p.taskId}">رد</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  wrap.innerHTML = header + cards + (
+    plan.warnings && plan.warnings.length
+      ? `<div class="plan-info warn">${plan.warnings.map(esc).join(' · ')}</div>`
+      : ''
+  );
+
+  wrap.querySelectorAll('[data-propose]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.propose;
+      const task = state.tasks.find(t => t.id === id);
+      if(!task) return;
+      const prop = proposals.find(p => p.taskId === id);
+      startSession(task, prop);
+    });
+  });
+  wrap.querySelectorAll('[data-reject]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.reject;
+      const task = state.tasks.find(t => t.id === id);
+      if(!task) return;
+      const prop = proposals.find(p => p.taskId === id);
+      rejectProposal(task, prop);
+    });
+  });
+}
+
+function rejectProposal(task, prop){
+  task.deferralCount = (task.deferralCount || 0) + 1;
+  task.lastProposedAt = Date.now();
+  if(prop){
+    const feats = ScoringEngine.features(task, prop.windowLen, Date.now());
+    LearningEngine.learn(feats, false);
+  }
+  saveState();
+  buzz(12);
+  toast('پیشنهاد رد شد');
+  runScheduler();
+}
+
+/* =========================================================
+   SESSION
+   ========================================================= */
+function startSession(task, prop){
+  state.activeSession = {
+    taskId: task.id,
+    startedAt: Date.now(),
+    plannedMinutes: prop ? Math.min(prop.windowLen, TimeEstimator.remaining(task)) : TimeEstimator.remaining(task),
+    features: prop ? ScoringEngine.features(task, prop.windowLen, Date.now()) : null
+  };
+  task.lastProposedAt = Date.now();
+  saveState();
+  buzz(20);
+  updateSessionBanner();
+  if(state.activeSession.features){
+    LearningEngine.learn(state.activeSession.features, true);
+    saveState();
+  }
+  renderProposals();
+  renderTasks();
+  toast('جلسه شروع شد');
+}
+
+let sessionInterval = null;
+function updateSessionBanner(){
+  const banner = $('#sessionBanner');
+  if(!banner) return;
+  if(!state.activeSession){
+    banner.classList.remove('show');
+    const n = $('#sessionTaskName'); if(n) n.textContent = '';
+    const t = $('#sessionTimer'); if(t) t.textContent = '۰۰:۰۰';
+    if(sessionInterval){ clearInterval(sessionInterval); sessionInterval = null; }
+    return;
+  }
+  const task = state.tasks.find(t => t.id === state.activeSession.taskId);
+  if(!task){
+    state.activeSession = null; saveState();
+    updateSessionBanner();
+    return;
+  }
+  banner.classList.add('show');
+  const nm = $('#sessionTaskName'); if(nm) nm.textContent = task.title;
+  tickSessionTimer();
+  if(sessionInterval) clearInterval(sessionInterval);
+  sessionInterval = setInterval(tickSessionTimer, 1000);
+}
+function tickSessionTimer(){
+  if(!state.activeSession) return;
+  const elapsed = Math.floor((Date.now() - state.activeSession.startedAt) / 1000);
+  const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
+  const ss = String(elapsed % 60).padStart(2, '0');
+  const t = $('#sessionTimer'); if(t) t.textContent = fa(mm + ':' + ss);
+}
+
+/* =========================================================
+   FEEDBACK
+   ========================================================= */
+function openFeedback(){
+  if(!state.activeSession){ toast('جلسه‌ای فعال نیست'); return; }
+  const task = state.tasks.find(t => t.id === state.activeSession.taskId);
+  if(!task){
+    state.activeSession = null; saveState();
+    updateSessionBanner();
+    return;
+  }
+  const elapsedMin = Math.max(1, Math.round((Date.now() - state.activeSession.startedAt) / 60000));
+  $('#fbTaskInfo').innerHTML = `<b>${esc(task.title)}</b> · ${fa(elapsedMin)} دقیقه جلسه`;
+  $('#fbMinutes').value = elapsedMin;
+  $('#fbProgress').value = task.progress || 0;
+  $('#fbPctVal').textContent = fa(task.progress || 0) + '٪';
+  $$('#fbWrap .preset-btn').forEach(b => b.classList.remove('on'));
+  $('#fbDoneRow').classList.remove('on');
+  $('#fbDoneMark').textContent = '—';
+
+  $('#fbWrap').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeFeedback(){
+  $('#fbWrap').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+$('#btnEndSession').addEventListener('click', () => { buzz(); openFeedback(); });
+
+$$('[data-fb-close]').forEach(el => el.addEventListener('click', () => {
+  closeFeedback();
+  toast('جلسه هنوز فعال است');
+}));
+
+$('#fbCancelSession').addEventListener('click', () => {
+  if(!confirm('جلسه لغو شود؟ (بدون ثبت پیشرفت)')) return;
+  state.activeSession = null;
+  saveState();
+  updateSessionBanner();
+  closeFeedback();
+  renderTasks();
+  runScheduler();
+  buzz(20);
+  toast('جلسه لغو شد');
+});
+
+$('#fbProgress').addEventListener('input', e => {
+  const v = +e.target.value;
+  $('#fbPctVal').textContent = fa(v) + '٪';
+  const done = v >= 100;
+  $('#fbDoneRow').classList.toggle('on', done);
+  $('#fbDoneMark').textContent = done ? '✓' : '—';
+});
+$$('#fbWrap .preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    buzz();
+    const pct = +btn.dataset.pct;
+    $('#fbProgress').value = pct;
+    $('#fbPctVal').textContent = fa(pct) + '٪';
+    $$('#fbWrap .preset-btn').forEach(b => b.classList.toggle('on', b === btn));
+    const done = pct >= 100;
+    $('#fbDoneRow').classList.toggle('on', done);
+    $('#fbDoneMark').textContent = done ? '✓' : '—';
+  });
+});
+$('#fbDoneRow').addEventListener('click', () => {
+  const pct = +$('#fbProgress').value;
+  const newPct = pct >= 100 ? 0 : 100;
+  $('#fbProgress').value = newPct;
+  $('#fbPctVal').textContent = fa(newPct) + '٪';
+  const done = newPct >= 100;
+  $('#fbDoneRow').classList.toggle('on', done);
+  $('#fbDoneMark').textContent = done ? '✓' : '—';
+});
+
+$('#fbSubmit').addEventListener('click', () => {
+  if(!state.activeSession){ closeFeedback(); return; }
+  const task = state.tasks.find(t => t.id === state.activeSession.taskId);
+  if(!task){
+    state.activeSession = null; saveState();
+    updateSessionBanner(); closeFeedback();
+    return;
+  }
+
+  const actualMin = Math.max(0, +$('#fbMinutes').value || 0);
+  const newProgress = Math.max(0, Math.min(100, +$('#fbProgress').value || 0));
+  const oldProgress = task.progress || 0;
+  const deltaPct = newProgress - oldProgress;
+
+  if(deltaPct > 0){
+    const estimatedDelta = (task.duration || 0) * (deltaPct / 100);
+    TimeEstimator.updateRatio(task, actualMin, estimatedDelta);
+  }
+
+  task.progress = newProgress;
+  task.status = newProgress >= 100 ? 'done' : 'active';
+
+  if(state.activeSession.features){
+    LearningEngine.learn(state.activeSession.features, true);
+  }
+
+  state.activeSession = null;
+  saveState();
+  updateSessionBanner();
+  closeFeedback();
+  renderTasks();
+  runScheduler();
+  buzz(14);
+  toast(newProgress >= 100 ? 'کار تمام شد!' : 'ثبت شد');
+});
+
+/* =========================================================
+   TASKS RENDER
+   ========================================================= */
+let currentFilter = 'all';
+$('#filterChips').addEventListener('click', e => {
+  const b = e.target.closest('button[data-filter]');
+  if(!b) return;
+  buzz();
+  currentFilter = b.dataset.filter;
+  $$('#filterChips button').forEach(x => x.classList.toggle('on', x === b));
+  renderTasks();
+});
+
+function remainingBadge(t){
+  const now = Date.now();
+  if(isEvent(t)){
+    const s = startOf(t), e = deadlineOf(t);
+    if(now > e) return { txt: 'گذشته', cls: '' };
+    if(now >= s) return { txt: 'در حال برگزاری', cls: 'soon' };
+    const diff = s - now;
+    if(diff < DAY_MS) return { txt: 'امروز', cls: 'soon' };
+    const d = Math.ceil(diff / DAY_MS);
+    return { txt: fa(d) + ' روز مانده', cls: d <= 2 ? 'soon' : '' };
+  }
+  const diff = deadlineOf(t) - now;
+  if(diff < 0) return { txt: 'مهلت گذشته', cls: 'late' };
+  if(diff < DAY_MS) return { txt: 'امروز', cls: 'soon' };
+  const d = Math.ceil(diff / DAY_MS);
+  return { txt: fa(d) + ' روز مانده', cls: d <= 2 ? 'soon' : '' };
+}
+
+function renderTasks(){
+  const wrap = $('#taskList');
+  const empty = $('#tasksEmpty');
+  const count = $('#taskCount');
+
+  let list = state.tasks;
+  if(currentFilter === 'task') list = list.filter(t => !isEvent(t));
+  if(currentFilter === 'event') list = list.filter(t => isEvent(t));
+
+  list = [...list].sort((a, b) => {
+    const ad = !isEvent(a) && (a.progress || 0) >= 100;
+    const bd = !isEvent(b) && (b.progress || 0) >= 100;
+    if(ad !== bd) return ad ? 1 : -1;
+    return deadlineOf(a) - deadlineOf(b);
+  });
+
+  const activeCount = list.filter(t => isEvent(t) || (t.progress || 0) < 100).length;
+  count.textContent = list.length ? fa(activeCount) + ' مورد' : '';
+
+  if(!list.length){
+    wrap.innerHTML = '';
+    empty.style.display = 'flex';
+    return;
+  }
+  empty.style.display = 'none';
+
+  wrap.innerHTML = list.map(t => {
+    const ev = isEvent(t);
+    const done = ev ? (Date.now() > deadlineOf(t)) : ((t.progress || 0) >= 100);
+    const rem = remainingBadge(t);
+    let badges = '';
+    if(ev){
+      badges += `<span class="badge event-badge">رویداد</span>`;
+      badges += `<span class="badge">🕐 ${fmtDate(new Date(startOf(t)))} · ${t.startTime || ''}</span>`;
+    }else{
+      badges += `<span class="badge">⏱ ${fmtDur(TimeEstimator.remaining(t))}</span>`;
+      badges += `<span class="badge">سختی ${fa(t.difficulty || 1)}</span>`;
+      badges += `<span class="badge">اهمیت ${fa(t.importance || 1)}</span>`;
+    }
+    if(rem.txt) badges += `<span class="badge ${rem.cls}">${rem.txt}</span>`;
+
+    let fileChip = '';
+    if(t.file && t.file.name){
+      const inner = t.file.thumbnail
+        ? `<img src="${t.file.thumbnail}" alt="">`
+        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`;
+      fileChip = `<button class="file-chip" data-act="file" title="باز کردن فایل"><span class="chip-thumb">${inner}</span><span class="chip-name">${esc(t.file.name)}</span></button>`;
+    }
+
+    return `
+    <div class="task${done ? ' done' : ''}${ev ? ' event' : ''}" data-id="${t.id}">
+      ${ev ? `
+        <div class="event-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>` : `
+        <button class="check${done ? ' on' : ''}" data-act="toggle" aria-label="تغییر وضعیت">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>`}
+      <div class="task-body">
+        <div class="task-top">
+          <div class="task-title">${esc(t.title)}</div>
+          ${!ev ? `<div class="task-pct">${fa(t.progress || 0)}٪</div>` : ''}
+        </div>
+        <div class="badges">${badges}${fileChip}</div>
+        ${!ev ? `<div class="pbar"><i style="width:${t.progress || 0}%"></i></div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+$('#taskList').addEventListener('click', async e => {
+  const card = e.target.closest('.task');
+  if(!card) return;
+  const id = card.dataset.id;
+  if(e.target.closest('[data-act="file"]')){
+    e.stopPropagation(); buzz(); await openAttachedFile(id); return;
+  }
+  if(e.target.closest('[data-act="toggle"]')){
+    buzz(12);
+    const t = state.tasks.find(x => x.id === id);
+    if(!t || isEvent(t)) return;
+    t.progress = (t.progress || 0) >= 100 ? 0 : 100;
+    t.status = t.progress >= 100 ? 'done' : 'active';
+    saveState();
+    renderTasks();
+    runScheduler();
+    return;
+  }
+  openSheet(id);
+});
+
+/* =========================================================
+   SCHEDULE RENDER
+   ========================================================= */
+function renderSchedule(){
+  const wrap = $('#scheduleList');
+  const empty = $('#scheduleEmpty');
+  const warnEl = $('#scheduleWarnings');
+  const meta = $('#scheduleMeta');
+  if(!wrap) return;
+
+  const plan = state.currentPlan;
+  warnEl.innerHTML = '';
+  meta.textContent = '';
+
+  if(!plan || !Array.isArray(plan.blocks) || !plan.blocks.length){
+    wrap.innerHTML = '';
+    empty.style.display = 'flex';
+    if(plan && plan.warnings && plan.warnings.length){
+      warnEl.innerHTML = plan.warnings
+        .map(w => `<div class="plan-info warn">${esc(w)}</div>`)
+        .join('');
+    }
+    return;
+  }
+  empty.style.display = 'none';
+
+  if(plan.warnings && plan.warnings.length){
+    warnEl.innerHTML = plan.warnings
+      .map(w => `<div class="plan-info warn">${esc(w)}</div>`)
+      .join('');
+  }
+
+  const totalPlanned = plan.blocks.reduce((s, b) => s + b.plannedMinutes, 0);
+  meta.textContent = fa(Math.round(totalPlanned / 60 * 10) / 10) + ' ساعت برنامه';
+
+  const now = Date.now();
+  const groups = {};
+  for(const b of plan.blocks){
+    const d = new Date(b.startMs); d.setHours(0,0,0,0);
+    const key = d.getTime();
+    if(!groups[key]) groups[key] = [];
+    groups[key].push(b);
+  }
+
+  const tasksMap = {};
+  state.tasks.forEach(t => { tasksMap[t.id] = t; });
+
+  const sortedKeys = Object.keys(groups).map(Number).sort((a, b) => a - b);
+  wrap.innerHTML = sortedKeys.map(key => {
+    const d = new Date(key);
+    const persianDay = Jalali.persianDayOfWeek(key);
+    const today = new Date(); today.setHours(0,0,0,0);
+    const isToday = today.getTime() === key;
+    const blocks = groups[key].sort((a, b) => a.startMs - b.startMs);
+
+    const rows = blocks.map(b => {
+      const task = tasksMap[b.taskId];
+      if(!task) return '';
+      const isPast = b.endMs < now;
+      const blockState = isPast && b.state === 'planned' ? 'expired' : b.state;
+      const statusLabel = blockState === 'executed' ? 'انجام شد'
+                        : blockState === 'skipped' ? 'رد شد'
+                        : blockState === 'expired' ? 'گذشت'
+                        : b.isReservation ? 'رزرو' : '';
+      const statusCls = blockState === 'executed' ? 'done'
+                      : blockState === 'skipped' ? 'skip'
+                      : blockState === 'expired' ? 'expired' : '';
+      return `
+        <div class="block-row ${b.isReservation ? 'reserved' : ''} ${blockState}">
+          <div class="block-time">${fmtTime(b.startMs)}</div>
+          <div class="block-body">
+            <div class="block-title">${esc(task.title)}</div>
+            <div class="block-meta">${fa(b.plannedMinutes)} دقیقه${b.isReservation ? ' · رزرو پروژه' : ''}</div>
+          </div>
+          ${statusLabel ? `<div class="block-status ${statusCls}">${statusLabel}</div>` : ''}
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="day-group">
+        <div class="day-header">
+          <span>${Jalali.dayNames[persianDay]}${isToday ? ' · امروز' : ''}</span>
+          <span class="date">${fmtDate(d)}</span>
+        </div>
+        ${rows}
+      </div>`;
+  }).join('');
+}
+
+/* =========================================================
+   FREE TIME GRID
+   ========================================================= */
+const HOURS = [];
+for(let h = 6; h <= 23; h++) HOURS.push(h);
+
+function renderFreeGrid(){
+  const grid = $('#freeGrid');
+  if(!grid) return;
+  let html = '<div class="fg-corner"></div>';
+  Jalali.dayShort.forEach((d, i) => { html += `<div class="fg-day" title="${Jalali.dayNames[i]}">${d}</div>`; });
+  HOURS.forEach(h => {
+    html += `<div class="fg-hour">${fa(h)}</div>`;
+    for(let d = 0; d < 7; d++){
+      const k = d + '-' + h;
+      html += `<div class="fc${state.free[k] ? ' on' : ''}" data-k="${k}" data-h="${h}"></div>`;
+    }
+  });
+  grid.innerHTML = html;
+  updateFreeTotal();
+}
+function updateFreeTotal(){
+  const n = Object.keys(state.free).filter(k => state.free[k]).length;
+  const el = $('#freeTotal'); if(el) el.textContent = fa(n) + ' ساعت';
+}
+let paintVal = null;
+function setCell(k, v){
+  if(!!state.free[k] === !!v) return;
+  if(v) state.free[k] = 1; else delete state.free[k];
+  const el = document.querySelector(`.fc[data-k="${k}"]`);
+  if(el) el.classList.toggle('on', !!v);
+  updateFreeTotal();
+}
+const gridEl = $('#freeGrid');
+if(gridEl){
+  gridEl.addEventListener('pointerdown', e => {
+    const cell = e.target.closest('.fc');
+    if(!cell) return;
+    e.preventDefault();
+    buzz(8);
+    paintVal = state.free[cell.dataset.k] ? 0 : 1;
+    setCell(cell.dataset.k, paintVal);
+    try{ gridEl.setPointerCapture(e.pointerId); }catch(err){}
+  }, { passive: false });
+  gridEl.addEventListener('pointermove', e => {
+    if(paintVal === null) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const cell = el && el.closest && el.closest('.fc');
+    if(cell) setCell(cell.dataset.k, paintVal);
+  });
+}
+function endPaint(){
+  if(paintVal !== null){
+    paintVal = null;
+    saveState();
+    runScheduler();
+  }
+}
+if(gridEl){
+  gridEl.addEventListener('pointerup', endPaint);
+  gridEl.addEventListener('pointercancel', endPaint);
+}
+window.addEventListener('pointerup', endPaint);
+
+$('#clearFree').addEventListener('click', () => {
+  if(!Object.keys(state.free).length) return;
+  state.free = {};
+  saveState();
+  renderFreeGrid();
+  runScheduler();
+  toast('زمان‌های آزاد پاک شد');
+});
+$('#replanFromFree').addEventListener('click', () => { buzz(); runScheduler(); toast('موتور دوباره اجرا شد'); });
+
+/* =========================================================
+   TASK SHEET
+   ========================================================= */
+const sheetWrap = $('#sheetWrap');
+let editingId = null;
+let historyPushed = false;
+let currentFormType = 'task';
+let pendingFile = null;
+let pendingRemoveFile = false;
+
+function setLevel(field, val){
+  $$(`.levelseg[data-field="${field}"] button`).forEach(b => b.classList.toggle('on', +b.dataset.v === +val));
+}
+function getLevel(field){
+  const on = $(`.levelseg[data-field="${field}"] button.on`);
+  return on ? +on.dataset.v : 3;
+}
+
+$$('.levelseg').forEach(seg => {
+  seg.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    buzz(6);
+    $$('button', seg).forEach(b => b.classList.toggle('on', b === btn));
+  });
+});
+
+const progressEl = $('#fProgress');
+progressEl.addEventListener('input', () => {
+  $('#pctVal').textContent = fa(progressEl.value) + '٪';
+});
+
+function showFileUI(meta){
+  const pick = $('#filePickBtn');
+  const sel = $('#fileSelected');
+  if(!meta){
+    pick.style.display = 'flex';
+    sel.style.display = 'none';
+    $('#fileName').textContent = '';
+    $('#fileSize').textContent = '';
+    $('#fileThumb').innerHTML = '';
+    return;
+  }
+  pick.style.display = 'none';
+  sel.style.display = 'flex';
+  $('#fileName').textContent = meta.name || '';
+  $('#fileSize').textContent = fmtSize(meta.size || 0);
+  $('#fileThumb').innerHTML = meta.thumbnail
+    ? `<img src="${meta.thumbnail}" alt="">`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`;
+}
+
+$('#filePickBtn').addEventListener('click', () => { buzz(); $('#fFile').click(); });
+$('#fFile').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  pendingFile = file;
+  pendingRemoveFile = false;
+  const thumbnail = await makeThumbnail(file);
+  showFileUI({ name: file.name, size: file.size, type: file.type, thumbnail });
+  toast('فایل انتخاب شد');
+});
+$('#fileClearBtn').addEventListener('click', () => {
+  buzz();
+  pendingFile = null;
+  pendingRemoveFile = true;
+  $('#fFile').value = '';
+  showFileUI(null);
+});
+
+function updateFormLabels(){
+  if(currentFormType === 'event'){
+    $('#lblTitle').textContent = 'عنوان رویداد';
+    $('#fTitle').placeholder = 'مثلاً: جلسه تیم';
+    $('#lblStartDate').textContent = 'تاریخ رویداد';
+    $('#lblStartTime').textContent = 'ساعت شروع';
+    $('#lblEndDate').textContent = 'تاریخ پایان';
+    $('#lblEndTime').textContent = 'ساعت پایان';
+  }else{
+    $('#lblTitle').textContent = 'عنوان تکلیف';
+    $('#fTitle').placeholder = 'مثلاً: نوشتن گزارش هفتگی';
+    $('#lblStartDate').textContent = 'تاریخ شروع';
+    $('#lblStartTime').textContent = 'ساعت شروع';
+    $('#lblEndDate').textContent = 'مهلت انجام (تاریخ)';
+    $('#lblEndTime').textContent = 'مهلت انجام (ساعت)';
+  }
+}
+function setFormType(t){
+  currentFormType = t;
+  $('#taskForm').dataset.type = t;
+  $$('#typeSelector button').forEach(b => b.classList.toggle('on', b.dataset.type === t));
+  updateFormLabels();
+}
+$('#typeSelector').addEventListener('click', e => {
+  const b = e.target.closest('button[data-type]');
+  if(!b) return;
+  buzz();
+  setFormType(b.dataset.type);
+});
+
+function openSheet(id){
+  editingId = id || null;
+  pendingFile = null;
+  pendingRemoveFile = false;
+  $('#fFile').value = '';
+
+  const t = id ? state.tasks.find(x => x.id === id) : null;
+  const type = t ? (t.type || 'task') : 'task';
+  setFormType(type);
+
+  $('#sheetTitle').textContent = t
+    ? (type === 'event' ? 'ویرایش رویداد' : 'ویرایش تکلیف')
+    : (type === 'event' ? 'رویداد جدید' : 'تکلیف جدید');
+
+  $('#fTitle').value = t ? t.title : '';
+  $('#fNotes').value = t ? (t.notes || '') : '';
+  $('#fStartDate').value = t ? t.startDate : todayStr();
+  $('#fStartTime').value = t ? t.startTime : nowTimeStr();
+  $('#fEndDate').value   = t ? t.endDate   : todayStr();
+  $('#fEndTime').value   = t ? t.endTime   : '23:59';
+  $('#fDurH').value = t && t.duration ? Math.floor(t.duration / 60) : 1;
+  $('#fDurM').value = t && t.duration ? (t.duration % 60) : 0;
+  setLevel('difficulty', t ? (t.difficulty || 3) : 3);
+  setLevel('importance', t ? (t.importance || 3) : 3);
+  progressEl.value = t ? (t.progress || 0) : 0;
+  $('#pctVal').textContent = fa(progressEl.value) + '٪';
+  $('#btnDelete').style.display = t ? 'inline-flex' : 'none';
+
+  if(t && t.file) showFileUI(t.file);
+  else showFileUI(null);
+
+  sheetWrap.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  if(!historyPushed){ history.pushState({ sheet: 1 }, ''); historyPushed = true; }
+  setTimeout(() => { if(!t) $('#fTitle').focus(); }, 320);
+}
+function closeSheetUI(){
+  sheetWrap.classList.remove('open');
+  document.body.style.overflow = '';
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+function closeSheet(){
+  closeSheetUI();
+  if(historyPushed){ historyPushed = false; history.back(); }
+}
+window.addEventListener('popstate', () => {
+  if(sheetWrap.classList.contains('open')){
+    historyPushed = false; closeSheetUI();
+  }
+  if($('#fbWrap').classList.contains('open')) closeFeedback();
+});
+$$('[data-close]').forEach(el => el.addEventListener('click', closeSheet));
+$('#fab').addEventListener('click', () => { buzz(); openSheet(null); });
+
+$('#taskForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const type = currentFormType;
+  const title = $('#fTitle').value.trim();
+  if(!title){ toast('عنوان را وارد کنید'); return; }
+
+  const startDate = $('#fStartDate').value;
+  const startTime = $('#fStartTime').value || '00:00';
+  const endDate   = $('#fEndDate').value;
+  const endTime   = $('#fEndTime').value || '23:59';
+  if(!startDate || !endDate){ toast('تاریخ شروع و پایان را کامل کنید'); return; }
+
+  const s  = new Date(startDate + 'T' + startTime).getTime();
+  const en = new Date(endDate   + 'T' + endTime).getTime();
+  if(isNaN(s) || isNaN(en)){ toast('تاریخ نامعتبر است'); return; }
+  if(en <= s){ toast('زمان پایان باید بعد از شروع باشد'); return; }
+
+  let duration;
+  if(type === 'event') duration = Math.round((en - s) / 60000);
+  else{
+    duration = (+$('#fDurH').value || 0) * 60 + (+$('#fDurM').value || 0);
+    if(duration <= 0){ toast('مدت تخمینی را وارد کنید'); return; }
+  }
+
+  const data = {
+    type, title,
+    notes: $('#fNotes').value.trim(),
+    startDate, startTime, endDate, endTime,
+    duration
+  };
+  if(type === 'task'){
+    data.difficulty = getLevel('difficulty');
+    data.importance = getLevel('importance');
+    data.progress = +progressEl.value;
+    data.status = data.progress >= 100 ? 'done' : 'active';
+  }else{
+    data.progress = 0;
+    data.status = 'active';
+  }
+
+  let target;
+  if(editingId){
+    target = state.tasks.find(x => x.id === editingId);
+    if(target) Object.assign(target, data);
+  }else{
+    target = Object.assign({
+      id: uid(), createdAt: Date.now(),
+      splittable: true, deferralCount: 0, lastProposedAt: null,
+      actualRatioAvg: null, actualRatioCount: 0
+    }, data);
+    state.tasks.push(target);
+  }
+  if(!target) return;
+
+  try{
+    if(pendingFile){
+      const thumb = await makeThumbnail(pendingFile);
+      await FileStorage.put(target.id, pendingFile);
+      target.file = { name: pendingFile.name, size: pendingFile.size, type: pendingFile.type, thumbnail: thumb };
+    }else if(pendingRemoveFile){
+      await FileStorage.del(target.id);
+      delete target.file;
+    }
+  }catch(err){ console.warn('file save error', err); toast('فایل ذخیره نشد'); }
+
+  saveState();
+  renderTasks();
+  closeSheet();
+  runScheduler();
+  buzz(14);
+  toast(editingId ? 'ذخیره شد' : (type === 'event' ? 'رویداد اضافه شد' : 'تکلیف اضافه شد'));
+  editingId = null;
+});
+
+$('#btnDelete').addEventListener('click', async () => {
+  if(!editingId) return;
+  const t = state.tasks.find(x => x.id === editingId);
+  if(!t) return;
+  const msg = t.file ? '«' + t.title + '» و فایل پیوستش حذف شوند؟' : '«' + t.title + '» حذف شود؟';
+  if(!confirm(msg)) return;
+  await FileStorage.del(t.id);
+  if(state.activeSession && state.activeSession.taskId === editingId){
+    state.activeSession = null;
+    updateSessionBanner();
+  }
+  state.tasks = state.tasks.filter(x => x.id !== editingId);
+  saveState();
+  renderTasks();
+  closeSheet();
+  runScheduler();
+  buzz(20);
+  toast('حذف شد');
+  editingId = null;
+});
+
+/* =========================================================
+   SETTINGS
+   ========================================================= */
+$('#themeBtn').addEventListener('click', () => {
+  buzz();
+  state.theme = resolvedTheme() === 'dark' ? 'light' : 'dark';
+  saveState(); applyTheme();
+});
+$('#themeSeg').addEventListener('click', e => {
+  const b = e.target.closest('.seg-btn');
+  if(!b) return;
+  buzz();
+  state.theme = b.dataset.v;
+  saveState(); applyTheme();
+});
+$('#swNotify').addEventListener('click', async () => {
+  buzz();
+  state.notificationsEnabled = !state.notificationsEnabled;
+  if(state.notificationsEnabled){
+    await Notifier.requestPermission();
+    toast('اعلان‌ها فعال شد');
+  }else{
+    toast('اعلان‌ها غیرفعال شد');
+  }
+  saveState();
+  syncSwitches();
+  if(state.notificationsEnabled) runScheduler();
+});
+$('#resetWeights').addEventListener('click', () => {
+  if(!confirm('وزن‌های یادگیری به حالت اولیه برگردند؟')) return;
+  state.weights = { ...DEFAULT_WEIGHTS };
+  saveState();
+  renderWeights();
+  runScheduler();
+  toast('وزن‌ها بازنشانی شد');
+});
+$('#replanFromSettings').addEventListener('click', () => { buzz(); runScheduler(); renderDiag(); toast('موتور دوباره اجرا شد'); });
+$('#resetAll').addEventListener('click', async () => {
+  if(!confirm('همه کارها، فایل‌ها و زمان‌های آزاد پاک شوند؟')) return;
+  state.tasks = [];
+  state.free = {};
+  state.activeSession = null;
+  state.currentPlan = null;
+  state.lastNotified = { ids: '', at: 0 };
+  saveState();
+  await FileStorage.clear();
+  renderTasks();
+  renderFreeGrid();
+  updateSessionBanner();
+  runScheduler();
+  buzz(20);
+  toast('همه داده‌ها پاک شد');
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+applyTheme();
+initSession();
+renderTasks();
+renderFreeGrid();
+updateSessionBanner();
+runScheduler();
+switchView('tasks');
+
+setInterval(() => {
+  if(!state.activeSession) runScheduler();
+}, 5 * 60000);
+</script>
+</body>
+</html>

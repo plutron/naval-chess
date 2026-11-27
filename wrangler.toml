@@ -1,0 +1,15 @@
+name = "naval-chess-fog-of-war"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+
+[[durable_objects.bindings]]
+name = "LOBBY_DO"
+class_name = "LobbyDO"
+
+[[durable_objects.bindings]]
+name = "MATCH_DO"
+class_name = "MatchDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LobbyDO", "MatchDO"]
